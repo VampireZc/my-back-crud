@@ -1,0 +1,7 @@
+# IDEA 本地调试：连 Docker 容器里的 MySQL（宿主端口 3307）
+# 和容器部署用的是同一个数据库，数据两边一致
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3307/tlias?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: "123"

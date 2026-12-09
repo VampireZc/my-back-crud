@@ -1,0 +1,59 @@
+package com.zc.mybackcrud.shiro;
+
+import jakarta.servlet.Filter;
+import org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor;
+import org.apache.shiro.spring.web.ShiroFilterFactoryBean;
+import org.apache.shiro.web.mgt.DefaultWebSecurityManager;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Configuration
+public class ShiroConfig {
+
+    // 1. 注册自定义 Realm
+    @Bean
+    public EmpRealm empRealm() {
+        return new EmpRealm();
+    }
+
+    // 2. 配置 Shiro 的 Web 会话管理器
+    @Bean
+    public DefaultWebSecurityManager securityManager(EmpRealm empRealm) {
+        DefaultWebSecurityManager manager = new DefaultWebSecurityManager();
+        manager.setRealm(empRealm);
+        return manager;
+    }
+
+    // 3. 配置 Shiro 的过滤器
+    @Bean
+    public ShiroFilterFactoryBean shiroFilterFactoryBean(DefaultWebSecurityManager securityManager) {
+        ShiroFilterFactoryBean factory = new ShiroFilterFactoryBean();
+        factory.setSecurityManager(securityManager);
+
+        // 用我们自己的 RestAuthcFilter 覆盖掉默认的 authc
+        // ⚠️ 必须在这里直接 new，绝不能给 RestAuthcFilter 加 @Component，否则 Spring Boot 会把它注册成全局过滤器把 /login 也拦掉！
+        Map<String, Filter> filters = new LinkedHashMap<>();
+        filters.put("authc", new RestAuthcFilter());
+        factory.setFilters(filters);
+
+        // URL 拦截规则：必须用 LinkedHashMap（有序，从上往下匹配，越具体越靠前！）
+        Map<String, String> rules = new LinkedHashMap<>();
+        rules.put("/login", "anon");   // 登录接口允许匿名访问
+        // ⚠️ 不要把 /logout 配成内置 "logout" 过滤器（它会 302 跳转），留给下面 /** 走 authc 进入我们的 LoginController
+        rules.put("/**", "authc");     // 其余所有接口（含 /logout、/userinfo）必须登录后才能访问
+        factory.setFilterChainDefinitionMap(rules);
+
+        return factory;
+    }
+
+    // 4. 开启 @RequiresPermissions / @RequiresRoles 注解支持
+    @Bean
+    public AuthorizationAttributeSourceAdvisor authorizationAttributeSourceAdvisor(DefaultWebSecurityManager securityManager) {
+        AuthorizationAttributeSourceAdvisor advisor = new AuthorizationAttributeSourceAdvisor();
+        advisor.setSecurityManager(securityManager);
+        return advisor;
+    }
+}
