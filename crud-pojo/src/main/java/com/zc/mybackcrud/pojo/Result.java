@@ -30,4 +30,11 @@ public class Result {
         res.msg = msg;
         return res;
     }
+
+    public static Result error(Integer code,String msg){
+        Result res = new Result();
+        res.code = code;
+        res.msg = msg;
+        return res;
+    }
 }

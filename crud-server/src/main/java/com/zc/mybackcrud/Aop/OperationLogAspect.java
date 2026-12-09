@@ -2,8 +2,11 @@ package com.zc.mybackcrud.Aop;
 
 import com.zc.mybackcrud.anno.LogOperation;
 import com.zc.mybackcrud.mapper.OperateLogMapper;
+import com.zc.mybackcrud.pojo.Emp;
 import com.zc.mybackcrud.pojo.OperateLog;
 import com.zc.mybackcrud.untils.CurrentHolder;
+import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.subject.PrincipalCollection;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -47,6 +50,11 @@ public class OperationLogAspect {
 
     // 获取当前用户ID：从当前请求线程的 token 请求头中解析登录时写入的 id claim
     private Integer getCurrentUserId() {
-        return CurrentHolder.getCurrentId();
+        // return CurrentHolder.getCurrentId();
+        PrincipalCollection principals = SecurityUtils.getSubject().getPrincipals();
+        if (principals instanceof Emp emp){ //principals 是否是 Emp 类型
+            return emp.getId();
+        }
+        return null;
     }
 }

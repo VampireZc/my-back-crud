@@ -29,4 +29,6 @@ public interface EmpService {
     public EnumClazz findSimple();
 
     public Emp loginInfo(Emp emp);
+
+    Map<String, Object> getUserInfo();
 }

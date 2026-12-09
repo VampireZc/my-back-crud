@@ -13,10 +13,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Autowired
     private TokenInterceptor tokenInterceptor;
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(tokenInterceptor)
-                .addPathPatterns("/**") // 匹配所有路径
-                .excludePathPatterns("/login"); // 排除登录
-    }
+//    @Override
+//    public void addInterceptors(InterceptorRegistry registry) {
+//        registry.addInterceptor(tokenInterceptor)
+//                .addPathPatterns("/**") // 匹配所有路径
+//                .excludePathPatterns("/login"); // 排除登录
+//    }
 }

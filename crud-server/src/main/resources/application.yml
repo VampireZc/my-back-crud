@@ -1,12 +1,13 @@
 spring:
   application:
     name: my-back-crud
-  #mysql 连接配置
+  # 默认走本地配置；IDEA 里想连 Docker 数据库时，
+  # 在运行配置加 --spring.profiles.active=dockerdb 即可切换
+  profiles:
+    active: local
+  #mysql 连接配置（公共部分，url/账号密码在 profile 文件里）
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/tlias
-    username: root
-    password: root123456
   # JSON 序列化：值为 null 的字段不返回给前端
   jackson:
     default-property-inclusion: non_null

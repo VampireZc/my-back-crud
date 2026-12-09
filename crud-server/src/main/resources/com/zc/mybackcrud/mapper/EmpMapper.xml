@@ -120,4 +120,11 @@
     </resultMap>
 
 
+
+    <!--根据用户名查询-->
+    <select id="findByUsername" resultType="com.zc.mybackcrud.pojo.Emp" parameterType="java.lang.String">
+        select id, username, password, name from emp where username = #{username}
+    </select>
+
+
 </mapper>

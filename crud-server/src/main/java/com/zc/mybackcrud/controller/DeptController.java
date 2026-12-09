@@ -7,6 +7,7 @@ import com.zc.mybackcrud.pojo.Result;
 import com.zc.mybackcrud.service.DeptService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Delete;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ public class DeptController {
 
     // 限制只能get请求
     @GetMapping("/depts")
+    @RequiresPermissions("dept:list")
     public Result list(@RequestParam(required = false) String name, Integer page, Integer pageSize){
 
         if (name != null && !name.isEmpty()){ // 根据名字查询
@@ -39,6 +41,7 @@ public class DeptController {
 
     // 删除部门 /depts?id=19
     @DeleteMapping("/depts")
+    @RequiresPermissions("dept:delete")
     @LogOperation
     // 其实只要传递的参数名和方法参数名一致，@RequestParam可以省略
     public Result delete(@RequestParam(value = "id", required = true) Integer id){
@@ -54,6 +57,7 @@ public class DeptController {
 
     // 新增部门
     @PostMapping("/depts")
+    @RequiresPermissions("dept:add")
     @LogOperation
     public Result add(@RequestBody Dept dept){
         log.info("新增部门: {}", dept);
@@ -63,6 +67,7 @@ public class DeptController {
 
     //修改部门
     @PutMapping("/depts")
+    @RequiresPermissions("dept:update")
     @LogOperation
     public Result update(@RequestBody Dept dept){
         log.info("修改部门：{}", dept);
@@ -72,6 +77,7 @@ public class DeptController {
 
     // 根据ID查询 /depts/20
     @GetMapping("/depts/{id}")
+    @RequiresPermissions("dept:list")
     // 获取路径上的参数
     public Result getById(@PathVariable Integer id){
         log.info("查询部门：{}", id);

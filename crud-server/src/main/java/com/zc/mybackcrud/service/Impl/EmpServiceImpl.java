@@ -4,23 +4,22 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.zc.mybackcrud.mapper.EmpExprMapper;
 import com.zc.mybackcrud.mapper.EmpMapper;
+import com.zc.mybackcrud.mapper.PermissionMapper;
+import com.zc.mybackcrud.mapper.RoleMapper;
 import com.zc.mybackcrud.pojo.*;
 import com.zc.mybackcrud.pojo.ENUM.Subject;
 import com.zc.mybackcrud.service.EmpLogService;
 import com.zc.mybackcrud.service.EmpService;
 import com.zc.mybackcrud.untils.TokenUtils;
+import org.apache.shiro.SecurityUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -34,6 +33,12 @@ public class EmpServiceImpl implements EmpService {
 
     @Autowired
     private EmpLogService empLogService;
+
+    @Autowired
+    private RoleMapper roleMapper;
+
+    @Autowired
+    private PermissionMapper permissionMapper;
 
     @Override
     public PageResult findAll(Integer pageNo, Integer pageSize, String name, Integer gender, LocalDate begin, LocalDate end) {
@@ -166,5 +171,18 @@ public class EmpServiceImpl implements EmpService {
             return info;
         }
         return null;
+    }
+
+    @Override
+    public Map<String, Object> getUserInfo() {
+        org.apache.shiro.subject.Subject subject = SecurityUtils.getSubject();
+        Emp emp = (Emp) subject.getPrincipal();
+        Set<String> roleCodes = roleMapper.findCodesByEmpId(emp.getId());
+        Set<String> permissionCodes = permissionMapper.findCodesByEmpId(emp.getId());
+        Map<String, Object> map = new HashMap<>();
+        map.put("emp", emp);
+        map.put("roles", roleCodes);
+        map.put("perms", permissionCodes);
+        return map;
     }
 }

@@ -39,4 +39,7 @@ public interface EmpMapper {
     public List<Map<String,Object>> findSimple();
 
     public Emp loginInfo(Emp emp);
+
+    // 查出password
+    Emp findByUsername(String username);
 }
