@@ -4,8 +4,12 @@ import jakarta.servlet.Filter;
 import org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor;
 import org.apache.shiro.spring.web.ShiroFilterFactoryBean;
 import org.apache.shiro.web.mgt.DefaultWebSecurityManager;
+import org.apache.shiro.web.servlet.SimpleCookie;
+import org.apache.shiro.web.session.mgt.DefaultWebSessionManager;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,15 +23,7 @@ public class ShiroConfig {
         return new EmpRealm();
     }
 
-    // 2. 配置 Shiro 的 Web 会话管理器
-    @Bean
-    public DefaultWebSecurityManager securityManager(EmpRealm empRealm) {
-        DefaultWebSecurityManager manager = new DefaultWebSecurityManager();
-        manager.setRealm(empRealm);
-        return manager;
-    }
-
-    // 3. 配置 Shiro 的过滤器
+    // 2. 配置 Shiro 的过滤器
     @Bean
     public ShiroFilterFactoryBean shiroFilterFactoryBean(DefaultWebSecurityManager securityManager) {
         ShiroFilterFactoryBean factory = new ShiroFilterFactoryBean();
@@ -56,4 +52,42 @@ public class ShiroConfig {
         advisor.setSecurityManager(securityManager);
         return advisor;
     }
+
+    // 3. 配置 RedisSessionDAO
+    @Bean
+    public RedisSessionDAO redisSessionDAO(
+            @Qualifier("shiroRedisTemplate") RedisTemplate<String, Object> shiroRedisTemplate) {
+        return new RedisSessionDAO(shiroRedisTemplate);
+    }
+
+    // 5. 配置 Session 管理器
+    @Bean
+    public DefaultWebSessionManager sessionManager(RedisSessionDAO redisSessionDAO) {
+        CustomWebSessionManager manager = new CustomWebSessionManager();
+        manager.setSessionDAO(redisSessionDAO);
+        manager.setGlobalSessionTimeout(30 * 60 * 1000L); // 30 分钟
+        // ⚠️ 去掉 URL 后面的 ;JSESSIONID=xxx
+        manager.setSessionIdUrlRewritingEnabled(false);
+        // ⚠️ 避坑：改用独立 Cookie 名，避免和 Tomcat 自身的 JSESSIONID 冲突
+        SimpleCookie cookie = new SimpleCookie("CRUD_SID");
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(-1); // 浏览器关闭过期
+        manager.setSessionIdCookie(cookie);
+        manager.setSessionIdCookieEnabled(true);
+        return manager;
+    }
+
+    // 6. 配置 SecurityManager
+    @Bean
+    public DefaultWebSecurityManager securityManager(
+            EmpRealm empRealm,
+            DefaultWebSessionManager sessionManager
+    ) {
+        DefaultWebSecurityManager manager = new DefaultWebSecurityManager();
+        manager.setRealm(empRealm);
+        manager.setSessionManager(sessionManager);
+        return manager;
+    }
+
 }

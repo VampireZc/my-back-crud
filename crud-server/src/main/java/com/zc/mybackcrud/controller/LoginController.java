@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,7 @@ public class LoginController {
     @PostMapping("/login")
     public Result login(@RequestBody Emp emp){
         // Emp loginInfo  = empService.loginInfo(emp);
+        HashMap<String, Object> map = new HashMap<>();
         UsernamePasswordToken token = new UsernamePasswordToken(emp.getUsername(), emp.getPassword());
         Subject subject = SecurityUtils.getSubject();
         // 登录
@@ -32,7 +34,7 @@ public class LoginController {
         // 获取登录信息
         Emp loginInfo = (Emp) subject.getPrincipal();
         if (loginInfo != null){
-            return Result.success(loginInfo);
+            return Result.success();
         }
         return Result.error("用户名或密码错误");
     }

@@ -43,7 +43,6 @@ public class EmpRealm extends AuthorizingRealm {
 
     // 授权你干啥
 
-
     @Override
     protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {
         Emp emp = (Emp) principals.getPrimaryPrincipal();

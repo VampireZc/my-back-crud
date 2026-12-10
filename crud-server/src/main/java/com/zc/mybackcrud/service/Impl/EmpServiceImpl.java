@@ -180,6 +180,8 @@ public class EmpServiceImpl implements EmpService {
         Set<String> roleCodes = roleMapper.findCodesByEmpId(emp.getId());
         Set<String> permissionCodes = permissionMapper.findCodesByEmpId(emp.getId());
         Map<String, Object> map = new HashMap<>();
+        // 删除password
+        emp.setPassword(null); // 删除password
         map.put("emp", emp);
         map.put("roles", roleCodes);
         map.put("perms", permissionCodes);

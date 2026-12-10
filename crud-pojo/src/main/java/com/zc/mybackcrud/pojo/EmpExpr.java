@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true) // 多余字段直接忽略
-public class EmpExpr {
+public class EmpExpr implements Serializable {
     private Integer id;
     private Integer empId;
     @JsonProperty("begin") // 解决传递参数名不匹配
