@@ -10,6 +10,7 @@ import com.zc.mybackcrud.pojo.*;
 import com.zc.mybackcrud.pojo.ENUM.Subject;
 import com.zc.mybackcrud.service.EmpLogService;
 import com.zc.mybackcrud.service.EmpService;
+import com.zc.mybackcrud.shiro.PasswordUtils;
 import com.zc.mybackcrud.untils.TokenUtils;
 import org.apache.shiro.SecurityUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -67,6 +68,11 @@ public class EmpServiceImpl implements EmpService {
             // 插入员工信息
             emp.setCreateTime(LocalDateTime.now());
             emp.setUpdateTime(LocalDateTime.now());
+            if (emp.getPassword() == null){
+                String salt = PasswordUtils.generateSalt();
+                emp.setPassword(PasswordUtils.hash("123456", salt));
+                emp.setSalt(salt);
+            }
             empMapper.insertEmp(emp);
             // 插入工作经历
             List<EmpExpr> list = emp.getExprList();
@@ -181,8 +187,8 @@ public class EmpServiceImpl implements EmpService {
         Set<String> permissionCodes = permissionMapper.findCodesByEmpId(emp.getId());
         Map<String, Object> map = new HashMap<>();
         // 删除password
-        emp.setPassword(null); // 删除password
-        map.put("emp", emp);
+        Map<String, Object> empMap = Map.of("id", emp.getId(),"username", emp.getUsername(), "name", emp.getName());
+        map.put("emp", empMap);
         map.put("roles", roleCodes);
         map.put("perms", permissionCodes);
         return map;

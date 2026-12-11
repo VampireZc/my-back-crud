@@ -46,9 +46,13 @@
 
     <!--插入员工并返回主键-->
     <insert id="insertEmp" useGeneratedKeys="true" keyProperty="id">
-        insert into emp (username, name, gender, phone, job, salary, dept_id, entry_date, image)
-        values (#{username}, #{name}, #{gender}, #{phone}, #{job}, #{salary}, #{deptId}, #{entryDate}, #{image})
+        insert into emp (username, name, gender, password, salt, phone, job, salary, dept_id, entry_date, image)
+        values (#{username}, #{name}, #{gender}, #{password}, #{salt}, #{phone}, #{job}, #{salary}, #{deptId}, #{entryDate}, #{image})
     </insert>
+
+    <update id="updatePasswordAndSalt">
+        update emp set password = #{password}, salt = #{salt} where id = #{id}
+    </update>
 
     <!--修改员工-->
     <update id="updateEmp">
@@ -123,8 +127,9 @@
 
     <!--根据用户名查询-->
     <select id="findByUsername" resultType="com.zc.mybackcrud.pojo.Emp" parameterType="java.lang.String">
-        select id, username, password, name from emp where username = #{username}
+        select id, username, password, salt, name from emp where username = #{username}
     </select>
+
 
 
 </mapper>

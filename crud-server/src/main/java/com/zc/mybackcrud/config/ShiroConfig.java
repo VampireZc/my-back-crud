@@ -1,11 +1,9 @@
 package com.zc.mybackcrud.config;
 
-import com.zc.mybackcrud.shiro.CustomWebSessionManager;
-import com.zc.mybackcrud.shiro.EmpRealm;
-import com.zc.mybackcrud.shiro.RedisSessionDAO;
-import com.zc.mybackcrud.shiro.RestAuthcFilter;
+import com.zc.mybackcrud.shiro.*;
 import com.zc.mybackcrud.shiro.redis.RedisCacheManager;
 import jakarta.servlet.Filter;
+import org.apache.shiro.authc.credential.HashedCredentialsMatcher;
 import org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor;
 import org.apache.shiro.spring.web.ShiroFilterFactoryBean;
 import org.apache.shiro.web.mgt.DefaultWebSecurityManager;
@@ -102,6 +100,13 @@ public class ShiroConfig {
         realm.setAuthorizationCacheName("authz");      // Redis Key 将变为 shiro:cache:authz:<empId>
         realm.setAuthenticationCachingEnabled(false);  // 认证不缓存，保证密码修改/账号禁用实时校验
         realm.setCacheManager(redisCacheManager);
+
+        HashedCredentialsMatcher matcher = new HashedCredentialsMatcher();
+        matcher.setHashAlgorithmName(PasswordUtils.ALGORITHM); // "SHA-256"
+        matcher.setHashIterations(PasswordUtils.ITERATIONS);   // 1024
+        matcher.setStoredCredentialsHexEncoded(true);
+        realm.setCredentialsMatcher(matcher);// 对应 .toHex()
+
         return realm;
     }
 

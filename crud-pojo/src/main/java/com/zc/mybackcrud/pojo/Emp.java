@@ -16,6 +16,7 @@ public class Emp implements Serializable {
     private Integer id; //
     private String username; // 用户名
     private String password; // 密码
+    private String salt; // 盐值
     private String name; // 姓名
     private Integer gender; // 性别
     private String phone; // 电话
@@ -26,6 +27,7 @@ public class Emp implements Serializable {
     private Integer deptId; // 部门ID
     private LocalDateTime createTime; // 创建时间
     private LocalDateTime updateTime; // 更新时间
+    private static final long serialVersionUID = 1L;
 
     // 封装部门名称数
     private String deptName;

@@ -42,4 +42,11 @@ public interface EmpMapper {
 
     // 查出password
     Emp findByUsername(String username);
+
+    @Select("select id, username, password from emp where salt is null")
+    List<Emp> findWithoutSalt();
+
+    void updatePasswordAndSalt(@Param("id") Integer id,
+                               @Param("password") String password,
+                               @Param("salt") String salt);
 }
