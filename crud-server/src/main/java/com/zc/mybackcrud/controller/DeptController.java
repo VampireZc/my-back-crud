@@ -29,7 +29,6 @@ public class DeptController {
     @GetMapping("/depts")
     @RequiresPermissions("dept:list")
     public Result list(@RequestParam(required = false) String name, Integer page, Integer pageSize){
-
         if (name != null && !name.isEmpty()){ // 根据名字查询
             List<Dept> list = deptService.findByName(name);
             return   Result.success(list);

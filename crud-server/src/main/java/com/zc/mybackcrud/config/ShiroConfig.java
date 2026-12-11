@@ -1,5 +1,10 @@
-package com.zc.mybackcrud.shiro;
+package com.zc.mybackcrud.config;
 
+import com.zc.mybackcrud.shiro.CustomWebSessionManager;
+import com.zc.mybackcrud.shiro.EmpRealm;
+import com.zc.mybackcrud.shiro.RedisSessionDAO;
+import com.zc.mybackcrud.shiro.RestAuthcFilter;
+import com.zc.mybackcrud.shiro.redis.RedisCacheManager;
 import jakarta.servlet.Filter;
 import org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor;
 import org.apache.shiro.spring.web.ShiroFilterFactoryBean;
@@ -16,12 +21,6 @@ import java.util.Map;
 
 @Configuration
 public class ShiroConfig {
-
-    // 1. 注册自定义 Realm
-    @Bean
-    public EmpRealm empRealm() {
-        return new EmpRealm();
-    }
 
     // 2. 配置 Shiro 的过滤器
     @Bean
@@ -88,6 +87,22 @@ public class ShiroConfig {
         manager.setRealm(empRealm);
         manager.setSessionManager(sessionManager);
         return manager;
+    }
+
+    @Bean
+    public RedisCacheManager redisCacheManager(
+            @Qualifier("shiroRedisTemplate") RedisTemplate<String, Object> shiroRedisTemplate) {
+        return new RedisCacheManager(shiroRedisTemplate);
+    }
+
+    @Bean
+    public EmpRealm empRealm(RedisCacheManager redisCacheManager) {
+        EmpRealm realm = new EmpRealm();
+        realm.setAuthorizationCachingEnabled(true);
+        realm.setAuthorizationCacheName("authz");      // Redis Key 将变为 shiro:cache:authz:<empId>
+        realm.setAuthenticationCachingEnabled(false);  // 认证不缓存，保证密码修改/账号禁用实时校验
+        realm.setCacheManager(redisCacheManager);
+        return realm;
     }
 
 }

@@ -1,6 +1,7 @@
 package com.zc.mybackcrud.shiro;
 
 import jakarta.servlet.ServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.session.UnknownSessionException;
 import org.apache.shiro.session.mgt.SessionKey;
@@ -9,6 +10,7 @@ import org.apache.shiro.web.util.WebUtils;
 
 import java.io.Serializable;
 
+@Slf4j
 public class CustomWebSessionManager extends DefaultWebSessionManager { // 自定义SessionManager
     @Override
     protected Session retrieveSession(SessionKey sessionKey) throws UnknownSessionException { //

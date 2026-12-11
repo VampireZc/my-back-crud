@@ -12,6 +12,7 @@ import org.apache.shiro.authc.AuthenticationToken;
 import org.apache.shiro.authc.SimpleAuthenticationInfo;
 import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.authz.SimpleAuthorizationInfo;
+import org.apache.shiro.cache.Cache;
 import org.apache.shiro.realm.AuthenticatingRealm;
 import org.apache.shiro.realm.AuthorizingRealm;
 import org.apache.shiro.subject.PrincipalCollection;
@@ -46,11 +47,26 @@ public class EmpRealm extends AuthorizingRealm {
     @Override
     protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {
         Emp emp = (Emp) principals.getPrimaryPrincipal();
+        log.info("【查库加载授权】empId={}", emp.getId());
         SimpleAuthorizationInfo info = new SimpleAuthorizationInfo();
         // 设置角色
         info.setRoles(roleMapper.findCodesByEmpId(emp.getId()));
         // 设置权限
         info.setStringPermissions(permissionMapper.findCodesByEmpId(emp.getId()));
         return info;
+    }
+
+    @Override
+    protected Object getAuthorizationCacheKey(PrincipalCollection principals) {
+        Emp emp = (Emp) principals.getPrimaryPrincipal();
+        return String.valueOf(emp.getId());
+    }
+
+    public void clearAuthorizationCacheByEmpId(Integer empId){
+        if (empId == null) return;
+        Cache<Object, AuthorizationInfo> cache = getAuthorizationCache();
+        if (cache != null){
+            cache.remove(String.valueOf(empId));
+        }
     }
 }

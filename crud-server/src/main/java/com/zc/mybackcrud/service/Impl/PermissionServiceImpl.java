@@ -1,8 +1,10 @@
 package com.zc.mybackcrud.service.Impl;
 
 import com.zc.mybackcrud.mapper.PermissionMapper;
+import com.zc.mybackcrud.mapper.RoleMapper;
 import com.zc.mybackcrud.pojo.Permission;
 import com.zc.mybackcrud.service.PermissionService;
+import com.zc.mybackcrud.shiro.EmpRealm;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,8 @@ import java.util.stream.Collectors;
 public class PermissionServiceImpl implements PermissionService {
 
     private final PermissionMapper permissionMapper;
+    private final RoleMapper roleMapper;
+    private final EmpRealm empRealm;
 
     @Override
     public List<Permission> findAll() {
@@ -36,6 +40,12 @@ public class PermissionServiceImpl implements PermissionService {
             // 补齐权限依赖
             List<Integer> completeIds = completePermission(distinctIds);
             permissionMapper.insertRolePermissions(roleId, completeIds);
+        }
+
+        // 清空缓存
+        List<Integer> ids = roleMapper.findRoleIdsByEmpIdClear(roleId);
+        for (Integer id : ids){
+            empRealm.clearAuthorizationCacheByEmpId(id);
         }
     }
 

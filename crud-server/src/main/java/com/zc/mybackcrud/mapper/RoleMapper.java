@@ -46,4 +46,7 @@ public interface RoleMapper {
             "</foreach>" +
             "</script>")
     void insertEmpRoles(@Param("empId") Integer empId, @Param("roleIds") List<Integer> roleIds);
+
+    @Select("select emp_id from emp_role where role_id = #{roleId}")
+    List<Integer> findRoleIdsByEmpIdClear(Integer roleId);
 }

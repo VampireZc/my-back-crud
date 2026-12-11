@@ -26,7 +26,6 @@ public class LoginController {
     @PostMapping("/login")
     public Result login(@RequestBody Emp emp){
         // Emp loginInfo  = empService.loginInfo(emp);
-        HashMap<String, Object> map = new HashMap<>();
         UsernamePasswordToken token = new UsernamePasswordToken(emp.getUsername(), emp.getPassword());
         Subject subject = SecurityUtils.getSubject();
         // 登录

@@ -7,6 +7,7 @@ import com.zc.mybackcrud.mapper.RoleMapper;
 import com.zc.mybackcrud.pojo.PageResult;
 import com.zc.mybackcrud.pojo.Role;
 import com.zc.mybackcrud.service.RoleService;
+import com.zc.mybackcrud.shiro.EmpRealm;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ import java.util.List;
 public class RoleServiceImpl implements RoleService {
     private final RoleMapper roleMapper;
     private final PermissionMapper permissionMapper;
+    private final EmpRealm empRealm;
 
     @Override
     public PageResult getRolesList(int page, int pageSize) {
@@ -71,6 +73,9 @@ public class RoleServiceImpl implements RoleService {
             List<Integer> distinctIds = roleIds.stream().distinct().toList();
             roleMapper.insertEmpRoles(empId, distinctIds);
         }
+
+        // 清空缓存
+        empRealm.clearAuthorizationCacheByEmpId(empId);
     }
 
 }
