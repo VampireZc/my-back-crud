@@ -68,11 +68,11 @@ public class EmpServiceImpl implements EmpService {
             // 插入员工信息
             emp.setCreateTime(LocalDateTime.now());
             emp.setUpdateTime(LocalDateTime.now());
+            String salt = PasswordUtils.generateSalt();
             if (emp.getPassword() == null){
-                String salt = PasswordUtils.generateSalt();
                 emp.setPassword(PasswordUtils.hash("123456", salt));
-                emp.setSalt(salt);
             }
+            emp.setSalt(salt);
             empMapper.insertEmp(emp);
             // 插入工作经历
             List<EmpExpr> list = emp.getExprList();
