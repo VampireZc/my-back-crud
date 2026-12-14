@@ -1,5 +1,6 @@
 package com.zc.mybackcrud;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
@@ -9,6 +10,7 @@ import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
 // 优质的 spring/boot/data/security/cloud 框架中文文档尽在 => https://springdoc.cn
 // @ServletComponentScan // 启用 Servlet 组件扫描 使得过滤器生效
 @SpringBootApplication
+@MapperScan("com.zc.mybackcrud.mapper")
 public class MyBackCrudApplication {
     public static void main(String[] args) {
         SpringApplication.run(MyBackCrudApplication.class, args);

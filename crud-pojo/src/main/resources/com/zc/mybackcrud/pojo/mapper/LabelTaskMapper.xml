@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zc.mybackcrud.pojo.mapper.LabelTaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.zc.mybackcrud.pojo.LabelTask">
+            <id property="id" column="id" />
+            <result property="taskName" column="task_name" />
+            <result property="mode" column="mode" />
+            <result property="totalCount" column="total_count" />
+            <result property="doneCount" column="done_count" />
+            <result property="failCount" column="fail_count" />
+            <result property="status" column="status" />
+            <result property="creatorId" column="creator_id" />
+            <result property="creatorTime" column="creator_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,task_name,mode,total_count,done_count,fail_count,
+        status,creator_id,creator_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from label_task
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from label_task
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.zc.mybackcrud.pojo.LabelTask" useGeneratedKeys="true">
+        insert into label_task
+        ( id,task_name,mode,total_count,done_count,fail_count,
+        status,creator_id,creator_time,update_time)
+        values (#{id},#{taskName},#{mode},#{totalCount},#{doneCount},#{failCount},
+        #{status},#{creatorId},#{creatorTime},#{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.zc.mybackcrud.pojo.LabelTask" useGeneratedKeys="true">
+        insert into label_task
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="taskName != null">task_name,</if>
+                <if test="mode != null">mode,</if>
+                <if test="totalCount != null">total_count,</if>
+                <if test="doneCount != null">done_count,</if>
+                <if test="failCount != null">fail_count,</if>
+                <if test="status != null">status,</if>
+                <if test="creatorId != null">creator_id,</if>
+                <if test="creatorTime != null">creator_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="taskName != null">#{taskName},</if>
+                <if test="mode != null">#{mode},</if>
+                <if test="totalCount != null">#{totalCount},</if>
+                <if test="doneCount != null">#{doneCount},</if>
+                <if test="failCount != null">#{failCount},</if>
+                <if test="status != null">#{status},</if>
+                <if test="creatorId != null">#{creatorId},</if>
+                <if test="creatorTime != null">#{creatorTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.zc.mybackcrud.pojo.LabelTask">
+        update label_task
+        <set>
+                <if test="taskName != null">
+                    task_name = #{taskName},
+                </if>
+                <if test="mode != null">
+                    mode = #{mode},
+                </if>
+                <if test="totalCount != null">
+                    total_count = #{totalCount},
+                </if>
+                <if test="doneCount != null">
+                    done_count = #{doneCount},
+                </if>
+                <if test="failCount != null">
+                    fail_count = #{failCount},
+                </if>
+                <if test="status != null">
+                    status = #{status},
+                </if>
+                <if test="creatorId != null">
+                    creator_id = #{creatorId},
+                </if>
+                <if test="creatorTime != null">
+                    creator_time = #{creatorTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.zc.mybackcrud.pojo.LabelTask">
+        update label_task
+        set 
+            task_name =  #{taskName},
+            mode =  #{mode},
+            total_count =  #{totalCount},
+            done_count =  #{doneCount},
+            fail_count =  #{failCount},
+            status =  #{status},
+            creator_id =  #{creatorId},
+            creator_time =  #{creatorTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>
