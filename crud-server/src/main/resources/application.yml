@@ -47,6 +47,14 @@ rocketmq:
     topic: tag-task-topic # 主题
     max-reconsume-times: 3 # 最大重试次数
 
+shard-mq:
+  topic: shard-tag-topic
+  consumer-group: shard-tag-consumer-group
+  consume-thread-min: 4
+  consume-thread-max: 8
+  max-reconsume-times: 3
+  output-base-dir: /tmp/shard_tag_output
+
 
 
 aliyun:

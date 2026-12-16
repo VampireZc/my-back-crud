@@ -54,6 +54,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, LabelTask> implemen
                 .eq(status != null,"status", status)
                 .eq("creator_id", userId)
                 .page(new Page<>(page, pageSize));
+        log.info("Task page: {}", paged.getRecords());
         return new PageResult(paged.getTotal(), paged.getRecords());
     }
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zc.mybackcrud.mapper.ShardTagFailItemMapper">
+
+    <insert id="batchInsertIgnore">
+        INSERT IGNORE INTO shard_tag_fail_item
+            (task_id, shard_id, shard_no, line_no, material_id, raw_content, err_msg)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.taskId}, #{item.shardId}, #{item.shardNo}, #{item.lineNo},
+             #{item.materialId}, #{item.rawContent}, #{item.errMsg})
+        </foreach>
+    </insert>
+
+</mapper>

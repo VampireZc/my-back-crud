@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zc.mybackcrud.mapper.ShardTagShardMapper">
+
+    <insert id="batchInsert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO shard_tag_shard
+            (task_id, shard_no, start_offset, end_offset, start_line_no, row_count, done_count, fail_count, status, retry_count)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.taskId}, #{item.shardNo}, #{item.startOffset}, #{item.endOffset},
+             #{item.startLineNo}, #{item.rowCount}, #{item.doneCount}, #{item.failCount},
+             #{item.status}, #{item.retryCount})
+        </foreach>
+    </insert>
+
+    <select id="aggregateByTaskId" resultType="com.zc.mybackcrud.pojo.Shard.ShardAggregateVO">
+        SELECT
+            COUNT(*) AS totalShards,
+            COALESCE(SUM(CASE WHEN status IN ('DONE', 'FAILED') THEN 1 ELSE 0 END), 0) AS doneShards,
+            COALESCE(SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END), 0) AS failShards,
+            COALESCE(SUM(done_count), 0) AS totalDone,
+            COALESCE(SUM(fail_count), 0) AS totalFail
+        FROM shard_tag_shard
+        WHERE task_id = #{taskId}
+    </select>
+
+</mapper>

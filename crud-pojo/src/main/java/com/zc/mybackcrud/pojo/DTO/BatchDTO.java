@@ -10,5 +10,7 @@ public class BatchDTO {
     private String mode;
     private List<String> manualTags;
     private List<ItemDTO> items;
+    private String filePath;
+    private Long shardSize;
 }
 
